@@ -767,6 +767,69 @@ no shutdown</pre>
                     </ul>
                 </div>
 
+                <!-- 🔀 משימה 10: משימת הגדרת PAT (Port Address Translation) 🔀 -->
+                <div class="task-box" style="border: 2px solid var(--c-amber); background: var(--c-amber-bg);">
+                    <div class="task-title" style="color: var(--c-amber);">משימה 10: משימת הגדרת PAT (NAT על בסיס פורטים / Overload) 🔀</div>
+                    <div class="task-desc">במשימה זו נלמד להגדיר תרגום כתובות רשת מבוסס פורטים (<span class="eng-tag">PAT - Port Address Translation</span>), המאפשר למספר תחנות קצה ברשת המקומית (<span class="eng-tag">10.10.10.0/24</span>) לצאת לאינטרנט בו-זמנית דרך כתובת IP ציבורית יחידה (<span class="eng-tag">8.8.8.1</span>) באמצעות מספרי פורטים שונים.</div>
+
+                    <!-- חלונית תמונה מעוצבת ואינטראקטיבית להגדלה -->
+                    <div class="img-card-container" style="border-color: var(--c-amber); box-shadow: 0 4px 15px rgba(180, 83, 9, 0.12);">
+                        <div class="img-card-title" style="color: var(--c-amber);">
+                            <i data-lucide="image" style="width: 18px; height: 18px;"></i>
+                            תרשים הטופולוגיה ופקודות תצורת PAT (לחצו על התמונה להגדלה 🔍)
+                        </div>
+                        <div style="max-width: 760px; margin: 0 auto;">
+                            <div class="img-wrapper" onclick="openImageModal('https://drive.google.com/thumbnail?id=19qO6vP76VotCe9lpvuNewXNDURdAUyII&sz=w2000', 'משימה 10: משימת הגדרת PAT (NAT על בסיס פורטים)')">
+                                <img src="https://drive.google.com/thumbnail?id=19qO6vP76VotCe9lpvuNewXNDURdAUyII&sz=w1000" alt="תרשים טופולוגיית משימה 10 - משימת הגדרת PAT">
+                                <div class="img-hover-hint" style="background: rgba(180, 83, 9, 0.55);"><i data-lucide="zoom-in" style="width: 18px; height: 18px;"></i> לחץ להגדלה</div>
+                            </div>
+                            <div class="img-caption">תצורת המעבדה: רשת פנימית 10.10.10.0/24 (NAT Inside) המתורגמת לכתובת 8.8.8.1 (NAT Outside)</div>
+                        </div>
+                    </div>
+
+                    <ul class="task-step-list">
+                        <li><b>שלב 1 (בניית הטופולוגיה והחיווט):</b> הניחו נתב (<span class="eng-tag">R1</span>), מתג (<span class="eng-tag">SW1 - 2960</span>), שלוש תחנות קצה (<span class="eng-tag">PC1</span>, <span class="eng-tag">PC2</span>, <span class="eng-tag">PC3</span>) ושרת/נתב חיצוני המדמה אינטרנט (לדוגמה בכתובת <span class="eng-tag">8.8.8.2/30</span>). חברו את הרכיבים בכבלי נחושת ישרים (<span class="eng-tag">Straight-Through</span>) לפי התרשים.</li>
+                        <li><b>שלב 2 (הגדרת כתובות IP בתחנות הקצה):</b>
+                            <ul>
+                                <li><b>PC1:</b> IP: <span class="eng-tag">10.10.10.10</span> | Mask: <span class="eng-tag">255.255.255.0</span> | Gateway: <span class="eng-tag">10.10.10.1</span></li>
+                                <li><b>PC2:</b> IP: <span class="eng-tag">10.10.10.20</span> | Mask: <span class="eng-tag">255.255.255.0</span> | Gateway: <span class="eng-tag">10.10.10.1</span></li>
+                                <li><b>PC3:</b> IP: <span class="eng-tag">10.10.10.30</span> | Mask: <span class="eng-tag">255.255.255.0</span> | Gateway: <span class="eng-tag">10.10.10.1</span></li>
+                            </ul>
+                        </li>
+                        <li><b>שלב 3 (הגדרת PAT בנתב R1 דרך ה-CLI):</b> היכנסו ל-CLI של הנתב והזינו את פקודות התצורה הבאות:
+                            <pre style="background: #090d16; color: #cbd5e1; padding: 12px; border-radius: 8px; font-family: var(--font-code); margin-top: 6px; font-size: 0.8rem; direction: ltr; text-align: left;">enable
+configure terminal
+access-list 1 permit 10.10.10.0 0.0.0.255
+interface g0/0
+ ip address 10.10.10.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+interface g0/1
+ ip address 8.8.8.1 255.255.255.252
+ ip nat outside
+ no shutdown
+ exit
+ip nat inside source list 1 interface g0/1 overload</pre>
+                        </li>
+                        <li><b>שלב 4 (בדיקת תקינות ואימות טבלת התרגום):</b> בצעו <span class="eng-tag">Ping</span> מכל המחשבים אל הכתובת החיצונית (<span class="eng-tag">8.8.8.2</span>), ולאחר מכן הריצו בנתב את הפקודה <span class="eng-tag">show ip nat translations</span> כדי לראות כיצד הכתובות הפרטיות מתורגמות לכתובת <span class="eng-tag">8.8.8.1</span> עם מספרי פורטים שונים.</li>
+                    </ul>
+
+                    <!-- חלונית דגשים חשובים לתלמידים -->
+                    <div style="background: var(--paper); border: 2px solid var(--c-amber); border-radius: 14px; padding: 16px 18px; margin-top: 16px; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.1);">
+                        <h4 style="font-size: 0.95rem; color: var(--c-amber); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="alert-triangle" style="width: 18px; height: 18px;"></i>
+                            דגשים חשובים לביצוע המשימה:
+                        </h4>
+                        <ul class="task-step-list" style="margin-bottom: 0;">
+                            <li><b>שימו לב לתיקון בפקודת ה-ACL:</b> בתרשים מופיעה בטעות השורה <span class="eng-tag">access-list 1 permit 8.8.8.0 0.0.0.255</span>, אך בפועל רשימת הגישה (<span class="eng-tag">ACL 1</span>) חייבת להגדיר את <b>הרשת הפנימית (Inside)</b> שאנו מתרגמים – לכן יש להזין <span class="eng-tag">access-list 1 permit 10.10.10.0 0.0.0.255</span>.</li>
+                            <li><b>הגדרת כיווני הממשקים:</b> חובה להגדיר <span class="eng-tag">ip nat inside</span> בממשק <span class="eng-tag">G0/0</span> (הפונה לרשת הפנימית) ו-<span class="eng-tag">ip nat outside</span> בממשק <span class="eng-tag">G0/1</span> (הפונה לאינטרנט).</li>
+                            <li><b>משמעות המילה <span class="eng-tag">overload</span>:</b> היא זו שהופכת את ה-NAT ל-<b>PAT</b> ומאפשרת לכל תחנות הרשת לצאת החוצה דרך כתובת IP ציבורית אחת תוך שימוש בפורטים שונים.</li>
+                            <li><b>הפעלת ממשקים:</b> אל תשכחו להריץ <span class="eng-tag">no shutdown</span> בשני ממשקי הנתב כדי להדליק אותם.</li>
+                        </ul>
+                    </div>
+                </div>
+
             </div>
         </section>
 
