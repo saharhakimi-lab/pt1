@@ -830,6 +830,60 @@ ip nat inside source list 1 interface g0/1 overload</pre>
                     </div>
                 </div>
 
+
+                <!-- 🏢 משימה 11: משימת וילאנים מתקדמת 🏢 -->
+                <div class="task-box" style="border: 2px solid var(--c-sky); background: var(--c-sky-bg);">
+                    <div class="task-title" style="color: var(--c-sky);">משימה 11: משימת וילאנים מתקדמת 🏢</div>
+                    <div class="task-desc">במשימה מתקדמת זו נבנה רשת ארגונית תלת-קומתית המחולקת לוגית למספר רשתות שכבה 2 (<span class="eng-tag">VLANs</span>) כדי להפחית עומסי תעבורה ולשפר את האבטחה והניהול, כולל נקודות גישה אלחוטיות, ערוצי <span class="eng-tag">Trunk</span>, ניתוב <span class="eng-tag">Inter-VLAN</span> וניתוב בין נתבי הקומות (<span class="eng-tag">R1</span>, <span class="eng-tag">R2</span>, <span class="eng-tag">R3</span>).</div>
+
+                    <!-- חלונית תמונה מעוצבת ואינטראקטיבית להגדלה -->
+                    <div class="img-card-container" style="border-color: var(--c-sky); box-shadow: 0 4px 15px rgba(14, 116, 144, 0.14);">
+                        <div class="img-card-title" style="color: var(--c-sky);">
+                            <i data-lucide="network" style="width: 18px; height: 18px;"></i>
+                            תרשים הטופולוגיה: מעבדת רשתות VLAN מתקדמת (לחצו על התמונה להגדלה וזום 🔍)
+                        </div>
+                        <div style="max-width: 820px; margin: 0 auto;">
+                            <div class="img-wrapper" onclick="openImageModal('https://drive.google.com/thumbnail?id=1RnRrMHZdwiGhtez0VCVKB7c86YFt58bI&sz=w2000', 'משימה 11: משימת וילאנים מתקדמת – חלוקה ל-3 קומות, מחלקות וניתוב בין-רשתי')">
+                                <img src="https://drive.google.com/thumbnail?id=1RnRrMHZdwiGhtez0VCVKB7c86YFt58bI&sz=w1000" alt="תרשים טופולוגיה משימה 11 - משימת וילאנים מתקדמת">
+                                <div class="img-hover-hint" style="background: rgba(14, 116, 144, 0.6);"><i data-lucide="zoom-in" style="width: 18px; height: 18px;"></i> לחץ להגדלה</div>
+                            </div>
+                            <div class="img-caption">
+                                טופולוגיה מלאה: 3 קומות (<span class="eng-tag">SW-F1</span>, <span class="eng-tag">SW-F2</span>, <span class="eng-tag">SW-F3</span>), נתבים <span class="eng-tag">R1–R3</span>, נקודות גישה ושרת <span class="eng-tag">Web</span>
+                                &nbsp;|&nbsp;
+                                <a href="https://drive.google.com/file/d/1RnRrMHZdwiGhtez0VCVKB7c86YFt58bI/view?usp=drivesdk" target="_blank" style="color: var(--c-sky); font-weight: 700; text-decoration: underline;">פתיחת התמונה ב-Google Drive ↗</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="task-step-list">
+                        <li><b>שלב 1 (הקמת הטופולוגיה הפיזית ב-3 קומות):</b> הניחו על לוח העבודה שלושה מתגי קומה (<span class="eng-tag">SW-F1</span>, <span class="eng-tag">SW-F2</span>, <span class="eng-tag">SW-F3</span>), שלושה נתבים (<span class="eng-tag">R1</span>, <span class="eng-tag">R2</span>, <span class="eng-tag">R3</span>), תחנות קצה, מדפסת, שרת <span class="eng-tag">Web</span> ונקודות גישה אלחוטיות (<span class="eng-tag">Access Points</span>) בהתאם לתרשים. חברו את הציוד לפורטים המצוינים בתרשים.</li>
+                        <li><b>שלב 2 (יצירת VLANs ושיוך פורטי גישה במתגי הקומות):</b>
+                            <ul>
+                                <li><b>קומה 1 (<span class="eng-tag">SW-F1</span>):</b> הגדירו <span class="eng-tag">VLAN 20</span> (IT – רשת <span class="eng-tag">192.168.20.0/24</span> בפורטים <span class="eng-tag">Fa0/1–Fa0/2</span>), <span class="eng-tag">VLAN 50</span> (מחקר ופיתוח – רשת <span class="eng-tag">192.168.50.0/24</span> בפורט <span class="eng-tag">Fa0/3</span>) ו-<span class="eng-tag">VLAN 60</span> (לוגיסטיקה – רשת <span class="eng-tag">192.168.60.0/24</span> למחשב ולמדפסת).</li>
+                                <li><b>קומה 2 (<span class="eng-tag">SW-F2</span>):</b> הגדירו <span class="eng-tag">VLAN 40</span> (מימון – רשת <span class="eng-tag">192.168.40.0/24</span> בפורט <span class="eng-tag">Fa0/1</span>), <span class="eng-tag">VLAN 70</span> (משאבי אנוש – רשת <span class="eng-tag">192.168.70.0/24</span> בפורט <span class="eng-tag">Fa0/2</span>) ו-<span class="eng-tag">VLAN 30</span> (מכירות – רשת <span class="eng-tag">192.168.30.0/24</span> בפורט <span class="eng-tag">Fa0/3</span>).</li>
+                                <li><b>קומה 3 (<span class="eng-tag">SW-F3</span>):</b> הגדירו <span class="eng-tag">VLAN 10</span> (מעבדה ושרת Web – רשת <span class="eng-tag">192.168.10.0/24</span> בפורטים <span class="eng-tag">Fa0/1, Fa0/3</span>) ו-<span class="eng-tag">VLAN 20</span> (מנהל – רשת <span class="eng-tag">192.168.20.0/24</span> בפורטים <span class="eng-tag">Fa0/2, Fa0/4</span>).</li>
+                            </ul>
+                        </li>
+                        <li><b>שלב 3 (הגדרת ערוצי Trunk וניתוב Inter-VLAN בכל קומה):</b> הגדירו את ממשקי הקישור <span class="eng-tag">Gi0/1</span> בין כל מתג קומה לנתב שלו במצב <span class="eng-tag">switchport mode trunk</span>. בנתבים <span class="eng-tag">R1</span>, <span class="eng-tag">R2</span> ו-<span class="eng-tag">R3</span> צרו תתי-ממשקים (<span class="eng-tag">Sub-interfaces</span>) עם <span class="eng-tag">encapsulation dot1Q</span> לכל <span class="eng-tag">VLAN</span> והקצו לכל תת-ממשק כתובת <span class="eng-tag">Default Gateway</span> מתאימה.</li>
+                        <li><b>שלב 4 (חיבור נקודות הגישה האלחוטיות ורשתות הליבה בין הנתבים):</b> חברו והגדירו את נקודות הגישה האלחוטיות בכל קומה (<span class="eng-tag">192.168.5.1</span> בקומה 1, <span class="eng-tag">192.168.4.1</span> בקומה 2 ו-<span class="eng-tag">192.168.3.1</span> בקומה 3) עבור המחשבים הניידים והסמארטפון. הגדירו את קישורי ה-WAN/ליבה בין הנתבים (<span class="eng-tag">10.10.1.0</span>, <span class="eng-tag">10.10.2.0</span>, <span class="eng-tag">10.10.3.0</span>) והפעילו פרוטוקול ניתוב (כגון <span class="eng-tag">OSPF</span> או ניתוב סטטי) כדי לקשר בין כל הקומות.</li>
+                        <li><b>שלב 5 (הגדרת כתובות קצה ובדיקות קישוריות מלאות):</b> הזינו בכל תחנה, מדפסת ושרת את כתובת ה-IP, מסכת הרשת ו-Default Gateway לפי התרשים (לדוגמה <span class="eng-tag">.10</span> ו-<span class="eng-tag">.11</span> בתחנות הקצה, ו-<span class="eng-tag">192.168.10.5</span> בשרת ה-Web). ודאו קישוריות מלאה באמצעות <span class="eng-tag">Ping</span> בין המחלקות השונות וגישה לדפדפן אל שרת ה-Web בקומה 3.</li>
+                    </ul>
+
+                    <!-- חלונית דגשים עיקריים לתלמיד -->
+                    <div style="background: var(--paper); border: 2px solid var(--c-sky); border-radius: 14px; padding: 16px 18px; margin-top: 16px; box-shadow: 0 4px 12px rgba(14, 116, 144, 0.1);">
+                        <h4 style="font-size: 0.95rem; color: var(--c-sky); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="compass" style="width: 18px; height: 18px;"></i>
+                            הנחיות עיקריות ודגשים לתלמיד:
+                        </h4>
+                        <ul class="task-step-list" style="margin-bottom: 0;">
+                            <li><b>הפרדת רשתות שכבה 2 (<span class="eng-tag">VLANs</span>):</b> ודאו שכל פורט שאליו מחוברת תחנת קצה או מדפסת מוגדר במפורש כ-<span class="eng-tag">switchport mode access</span> ומשויך למספר ה-VLAN הנכון של המחלקה.</li>
+                            <li><b>תאימות תיוג <span class="eng-tag">802.1Q</span>:</b> מספר ה-VLAN בפקודת <span class="eng-tag">encapsulation dot1Q [VLAN-ID]</span> בתת-הממשק בנתב חייב להיות זהה במדויק למספר ה-VLAN שהוגדר במתג הקומה.</li>
+                            <li><b>ניתוב מלא מקצה לקצה:</b> ללא הגדרת טבלת ניתוב תקינה בין הנתבים <span class="eng-tag">R1</span>, <span class="eng-tag">R2</span> ו-<span class="eng-tag">R3</span>, תחנות מקומות 1 ו-2 לא יוכלו להגיע אל <b>שרת ה-Web</b> (<span class="eng-tag">192.168.10.5</span>) הממוקם בקומה 3.</li>
+                            <li><b>תכנון כתובות ו-Default Gateway:</b> הקפידו שכל מחשב נייח או נייד (כולל מכשירי האורחים והעובדים ברשת האלחוטית) יקבל <span class="eng-tag">Default Gateway</span> השייך לתת-הרשת הספציפית שלו.</li>
+                        </ul>
+                    </div>
+                </div>
+
             </div>
         </section>
 
